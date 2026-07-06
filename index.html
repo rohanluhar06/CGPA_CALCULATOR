@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Academic Journey - GPA Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <h1>Your Academic Journey 🌟</h1>
+        <p>Track your progress, plan your future, and achieve your goals.</p>
+      </div>
+      <div>
+        <button class="btn btn-outline" onclick="confirmReset()" title="Reset everything">
+          <i class="fa-solid fa-rotate-right"></i>
+          Reset All
+        </button>
+      </div>
+    </header>
+
+    <div class="grade-strip-container">
+      <div class="grade-strip">
+        <div class="grade-badge">
+          <span class="letter">AA</span>
+          <span class="points">10 Pts</span>
+          <span class="range">85-100</span>
+        </div>
+        <div class="grade-badge">
+          <span class="letter" style="color: #6BBF8A;">AB</span>
+          <span class="points">9 Pts</span>
+          <span class="range">75-84</span>
+        </div>
+        <div class="grade-badge">
+          <span class="letter" style="color: #5B6ABF;">BB</span>
+          <span class="points">8 Pts</span>
+          <span class="range">65-74</span>
+        </div>
+        <div class="grade-badge">
+          <span class="letter" style="color: #7A87CC;">BC</span>
+          <span class="points">7 Pts</span>
+          <span class="range">55-64</span>
+        </div>
+        <div class="grade-badge">
+          <span class="letter" style="color: #F7C948;">CC</span>
+          <span class="points">6 Pts</span>
+          <span class="range">45-54</span>
+        </div>
+        <div class="grade-badge">
+          <span class="letter" style="color: #F9D668;">CD</span>
+          <span class="points">5 Pts</span>
+          <span class="range">40-44</span>
+        </div>
+        <div class="grade-badge">
+          <span class="letter" style="color: #E8A87C;">DD</span>
+          <span class="points">4 Pts</span>
+          <span class="range">35-39</span>
+        </div>
+        <div class="grade-badge">
+          <span class="letter" style="color: #E07A5F;">FF</span>
+          <span class="points">0 Pts</span>
+          <span class="range">&lt; 35</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="col">
+        <div class="card">
+          <div class="card-header">
+            <i class="fa-solid fa-book-open"></i>
+            <h2>Add a Subject</h2>
+          </div>
+          <form id="addForm" onsubmit="addSubject(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="subjName">Subject Name</label>
+                <input type="text" id="subjName" class="input-control" placeholder="e.g. Psychology 101" required>
+              </div>
+              <div class="form-group">
+                <label for="subjCredits">Credits</label>
+                <input type="number" id="subjCredits" class="input-control" placeholder="3.0" min="0.5" max="10"
+                  step="0.5" value="3.0" required>
+              </div>
+              <div class="form-group">
+                <label for="subjGrade">Grade</label>
+                <select id="subjGrade" class="input-control" required>
+                  <option value="" disabled selected>Select</option>
+                  <option value="10">AA (10)</option>
+                  <option value="9">AB (9)</option>
+                  <option value="8">BB (8)</option>
+                  <option value="7">BC (7)</option>
+                  <option value="6">CC (6)</option>
+                  <option value="5">CD (5)</option>
+                  <option value="4">DD (4)</option>
+                  <option value="0">FF (0)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+              <i class="fa-solid fa-plus"></i>
+              Add to Semester
+            </button>
+          </form>
+        </div>
+
+        <div class="card" style="flex: 1;">
+          <div class="card-header" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <i class="fa-solid fa-list-ul"></i>
+              <h2>Current Semester</h2>
+            </div>
+            <button class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.85rem;" onclick="clearSemester()"
+              title="Finish this semester and add to your history">
+              <i class="fa-solid fa-check-double"></i>
+              Complete Semester
+            </button>
+          </div>
+          <div id="subjectsList" class="subject-list"></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card" style="text-align: center;">
+          <div class="card-header" style="justify-content: center; margin-bottom: 0.5rem;">
+            <h2>Your Overall Progress</h2>
+          </div>
+          <div class="dashboard-metrics">
+            <div class="progress-ring-container">
+              <svg class="progress-ring" viewBox="0 0 180 180">
+                <circle class="progress-ring-bg" cx="90" cy="90" r="80"></circle>
+                <circle id="cgpaRing" class="progress-ring-fill" cx="90" cy="90" r="80"></circle>
+              </svg>
+              <div class="progress-ring-content">
+                <div class="progress-value" id="displayCgpa">0.00</div>
+                <div class="progress-label">CGPA</div>
+              </div>
+            </div>
+            <div id="encouragementMsg" class="encouragement-msg">✨ Let's begin your academic journey!</div>
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="stat-box-label">Active SPI (Semester)</div>
+                <div class="stat-box-value" id="displaySpi">0.00</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-label">Total Credits</div>
+                <div class="stat-box-value" id="displayTotalCredits">0.0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card what-if-card">
+          <div class="card-header">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <h2>Plan Your Future</h2>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            Adjust the sliders to see how future semesters will impact your graduation CGPA.
+          </p>
+          <div class="slider-group">
+            <div class="slider-header">
+              <label>Future Credits Planned</label>
+              <span class="slider-value" id="simCreditsVal">15.0</span>
+            </div>
+            <input type="range" id="simCredits" min="1" max="60" step="0.5" value="15" oninput="updateSimulation()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <label>Expected Future GPA</label>
+              <span class="slider-value" id="simGpaVal">8.00</span>
+            </div>
+            <input type="range" id="simGpa" min="0.0" max="10.0" step="0.05" value="8.00" oninput="updateSimulation()">
+          </div>
+          <div class="projection-result">
+            <div id="projDiff" class="projection-diff diff-none">No Change</div>
+            <div style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+              Projected CGPA</div>
+            <div class="projection-val" id="projCgpa">0.00</div>
+            <p id="projDesc" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.4;">Add subjects above
+              to see projections.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <h2>Semester History</h2>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>
